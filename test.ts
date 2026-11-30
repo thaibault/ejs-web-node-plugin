@@ -45,6 +45,10 @@ const targetFilePath = './dummyPlugin/dummy.txt'
 let configuration: Configuration
 let fixturePath: string
 
+/**
+ * Creates a fresh ejs services object with empty caches.
+ * @returns Services object.
+ */
 const createServices = (): Services => ({ejs: {
     entryFiles: new Set<string>(),
     templates: {},
@@ -53,6 +57,12 @@ const createServices = (): Services => ({ejs: {
     render,
     renderFactory
 }})
+/**
+ * Writes given fixture files into given (newly created) directory.
+ * @param location - Directory to write fixtures into.
+ * @param files - Mapping from file names to their contents.
+ * @returns Promise resolving when all files have been written.
+ */
 const writeFixtures = async (
     location: string, files: Mapping
 ): Promise<void> => {
@@ -61,6 +71,13 @@ const writeFixtures = async (
     for (const [name, content] of Object.entries(files))
         await writeFile(join(location, name), content)
 }
+/**
+ * Derives a configuration from the base test configuration using given
+ * location as context path and include location.
+ * @param location - Fixture directory.
+ * @param ejsConfiguration - Additional ejs configuration to merge in.
+ * @returns Extended configuration copy.
+ */
 const getFixtureConfiguration = (
     location: string, ejsConfiguration: RecursivePartial<Configuration['ejs']>
 ): Configuration => extend(
