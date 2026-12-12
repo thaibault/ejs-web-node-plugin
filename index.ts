@@ -43,7 +43,6 @@ import type {
     State,
     TemplateFiles,
     TemplateFunction,
-    Templates,
     UtilityScope
 } from './type'
 
@@ -125,14 +124,21 @@ export const preLoadService = async (state: ServicesState): Promise<void> => {
 export const shouldExit = async (
     {configuration: {ejs: {locations}}, services}: State
 ): Promise<void> => {
-    if (!(services.ejs as {templates?: Templates}).templates)
+    /*
+        NOTE: Only entry files produce output files. Other templates (e.g.
+        included ones) are source files whose extension stripped paths must
+        never be removed. The service may not have been loaded at all.
+    */
+    const entryFiles: null | TemplateFiles | undefined =
+        (services.ejs as Partial<Services['ejs']> | undefined)?.entryFiles
+    if (!entryFiles)
         return
 
     const inPlaceReplacementPaths: Array<string> = ([] as Array<string>)
         .concat(locations.inPlaceReplacements as Array<string>)
 
     const templateOutputRemovingPromises: Array<Promise<boolean>> = []
-    for (const filePath of Object.keys(services.ejs.templates))
+    for (const filePath of entryFiles)
         if (!inPlaceReplacementPaths.includes(filePath))
             templateOutputRemovingPromises.push(new Promise<boolean>((
                 resolve: (removed: boolean) => void,

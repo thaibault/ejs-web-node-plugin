@@ -242,6 +242,38 @@ test('shouldExit without templates', async (): Promise<void> => {
         services: {ejs: {}} as unknown as Services
     })).resolves.toBeUndefined()
 })
+test('shouldExit keeps included templates\' sources', async (): Promise<
+    void
+> => {
+    const location = join(fixturePath, 'shouldExitIncluded')
+    await writeFixtures(location, {LICENSE: 'license', 'LICENSE.txt': 'text'})
+
+    await expect(shouldExit({
+        configuration,
+        data: undefined,
+        hook: 'shouldExit',
+        pluginAPI,
+        plugins: [],
+        servicePromises: {},
+        services: {ejs: {
+            entryFiles: new Set<string>(),
+            templates: {[join(location, 'LICENSE.txt')]: null}
+        }} as unknown as Services
+    })).resolves.toBeUndefined()
+
+    await expect(isFile(join(location, 'LICENSE'))).resolves.toStrictEqual(true)
+})
+test('shouldExit without loaded service', async (): Promise<void> => {
+    await expect(shouldExit({
+        configuration,
+        data: undefined,
+        hook: 'shouldExit',
+        pluginAPI,
+        plugins: [],
+        servicePromises: {},
+        services: {} as unknown as Services
+    })).resolves.toBeUndefined()
+})
 test('shouldExit keeps in-place and missing files', async (): Promise<
     void
 > => {
